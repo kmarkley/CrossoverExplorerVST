@@ -1,6 +1,12 @@
-# Crossover Explorer VST
+# CrossoverExplorerVST
 
 A VST3 plugin for quickly auditioning speaker and subwoofer combinations at various crossover points.
+
+Intended use is to allow easy measurement of various crossover canfigurations while planning/designing convolution filters.
+
+Although it's possible to use this plugin as an alwyas-on crossover matrix, better practice is to replicate settings in  convolver filter configurations, avoiding the need to manually update crossover settings when switching between configurations.
+
+Designed for use on a Raspberry Pi. Untested on other platforms.
 
 ## What it does
 
@@ -20,41 +26,67 @@ Raspberry Pi (Linux ARM), tested with JUCE 7. VST3 only.
 
 ## Building
 
-### Dependencies (Raspberry Pi OS)
+### Prerequisites
+
+- CMake ≥ 3.22
+- A C++17 compiler (`g++` ≥ 9 on Raspberry Pi OS)
+- JUCE (added as a Git submodule)
 
 ```bash
-sudo apt install cmake git libasound2-dev libx11-dev libxrandr-dev \
-  libxinerama-dev libxcursor-dev libxcomposite-dev libfreetype6-dev \
-  libgl1-mesa-dev pkg-config
-```
+# 1. Clone the repo (with JUCE submodule)
+git clone --recurse-submodules https://github.com/kmarkley/AutoUpmix.git
+cd AutoUpmix
 
-### Clone with submodules
-
-```bash
-git clone --recurse-submodules https://github.com/kmarkley/CrossoverExplorerVST
-```
-
-Or if you already cloned without submodules:
-
-```bash
-git submodule update --init
-```
-
-### Configure and build
-
-```bash
+# 2. Configure
 cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 4
+
+# 3. Build
+cmake --build build --config Release -j$(nproc)
 ```
 
-The built plugin is placed at:
+The compiled `.vst3` bundle appears under `build/AutoUpmix_artefacts/Release/VST3/`.
+
+### Installing on Raspberry Pi
+
+Copy the `.vst3` bundle to the VST3 search path used by host:
+
+```bash
+cp -r build/AutoUpmix_artefacts/Release/VST3/AutoUpmix.vst3 ~/.vst3/
+```
+
+Then rescan plugins in host.
+
+---
+
+## Adding JUCE as a Submodule
+
+If you cloned without `--recurse-submodules`:
+
+```bash
+git submodule add https://github.com/juce-framework/JUCE.git JUCE
+git submodule update --init --recursive
+```
+
+---
+
+## Project Structure
 
 ```
-build/CrossoverExplorer_artefacts/VST3/Crossover Explorer.vst3
+CrossoverExplorerVST/
+├── CMakeLists.txt          ← build system
+├── Source/
+    ├── Filters.h           ← biquad generation
+│   ├── PluginProcessor.h   ← audio engine (signal detection, upmix matrix)
+│   ├── PluginProcessor.cpp
+│   ├── PluginEditor.h      ← UI
+│   └── PluginEditor.cpp
+├── JUCE/                   ← JUCE submodule (not committed, see above)
+├── .gitignore
+└── README.md
 ```
 
-Copy it to your VST3 search path, e.g. `~/.vst3/`.
+---
 
 ## License
 
-GPL-3.0 — see [LICENSE](LICENSE).
+GPL v3 — see `LICENSE` for details. This project links against JUCE, which is licensed under the GNU General Public License v3.
