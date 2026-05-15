@@ -28,14 +28,24 @@ sudo apt install cmake git libasound2-dev libx11-dev libxrandr-dev \
   libgl1-mesa-dev pkg-config
 ```
 
+### Clone with submodules
+
+```bash
+git clone --recurse-submodules https://github.com/kmarkley/CrossoverExplorerVST
+```
+
+Or if you already cloned without submodules:
+
+```bash
+git submodule update --init
+```
+
 ### Configure and build
 
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 4
 ```
-
-JUCE 7.0.12 is fetched automatically on first configure (~300 MB download).
 
 The built plugin is placed at:
 
